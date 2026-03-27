@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polaris Intelligence — Managed NemoClaw Hosting</title>
+  <meta name="description" content="Polaris Intelligence deploys and manages secure NVIDIA NemoClaw AI agent environments for your business — always-on, zero DevOps, founder-led setup." />
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    /* ── Reset & Base ──────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #ffffff;
+      color: #1E293B;
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* ── Colors ────────────────────────────────────────────────────────── */
+    :root {
+      --navy:   #0D1B4E;
+      --teal:   #0D9488;
+      --mint:   #2DD4BF;
+      --light:  #F0FDFA;
+      --muted:  #475569;
+      --border: #E2E8F0;
+      --white:  #FFFFFF;
+      --dark:   #1E293B;
+    }
+
+    /* ── Utility ───────────────────────────────────────────────────────── */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--teal); color: #fff; font-weight: 600;
+      padding: 14px 28px; border-radius: 8px; text-decoration: none;
+      font-size: 15px; border: none; cursor: pointer; transition: background .2s, transform .15s;
+    }
+    .btn-primary:hover { background: #0b7a6e; transform: translateY(-1px); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: var(--teal); font-weight: 600;
+      padding: 13px 28px; border-radius: 8px; text-decoration: none;
+      font-size: 15px; border: 2px solid var(--teal); cursor: pointer; transition: all .2s;
+    }
+    .btn-outline:hover { background: var(--teal); color: #fff; }
+    .section-tag {
+      display: inline-block; background: var(--light); color: var(--teal);
+      font-size: 12px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; padding: 5px 14px; border-radius: 20px;
+      border: 1px solid var(--mint); margin-bottom: 16px;
+    }
+    h2.section-title {
+      font-size: clamp(28px, 4vw, 40px); font-weight: 800;
+      color: var(--navy); line-height: 1.2; margin-bottom: 14px;
+    }
+    p.section-sub {
+      font-size: 17px; color: var(--muted); max-width: 560px;
+    }
+
+    /* ── Nav ───────────────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13, 27, 78, 0.97); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; padding: 0 24px; max-width: 1120px; margin: 0 auto;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: #fff; font-weight: 800; font-size: 18px;
+    }
+    .nav-logo .star { color: var(--mint); font-size: 22px; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      color: rgba(255,255,255,.7); text-decoration: none; font-size: 14px;
+      font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--mint); }
+    .nav-auth { display: flex; align-items: center; gap: 10px; }
+    .nav-cta {
+      background: var(--teal); color: #fff; padding: 9px 20px;
+      border-radius: 7px; font-size: 14px; font-weight: 600;
+      text-decoration: none; transition: background .2s; border: none; cursor: pointer;
+    }
+    .nav-cta:hover { background: #0b7a6e; }
+    .nav-signin {
+      background: transparent; color: rgba(255,255,255,.8); padding: 8px 16px;
+      border-radius: 7px; font-size: 14px; font-weight: 500;
+      text-decoration: none; border: 1px solid rgba(255,255,255,.2); cursor: pointer;
+      transition: all .2s;
+    }
+    .nav-signin:hover { color: #fff; border-color: rgba(255,255,255,.5); }
+    .nav-user {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--navy));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .nav-username { color: rgba(255,255,255,.85); font-size: 14px; }
+    .nav-signout {
+      background: none; border: none; color: rgba(255,255,255,.5);
+      font-size: 13px; cursor: pointer; padding: 4px 8px;
+      border-radius: 5px; transition: color .2s;
+    }
+    .nav-signout:hover { color: var(--mint); }
+
+    /* ── Hero ──────────────────────────────────────────────────────────── */
+    #hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #0f2660 60%, #0d3a5c 100%);
+      color: #fff; padding: 100px 0 80px; overflow: hidden; position: relative;
+    }
+    #hero::before {
+      content: ''; position: absolute; top: -80px; right: -100px;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(45,212,191,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(45,212,191,.12); border: 1px solid rgba(45,212,191,.3);
+      color: var(--mint); padding: 7px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: 600; margin-bottom: 24px;
+    }
+    .hero-badge .dot { width: 7px; height: 7px; background: var(--mint); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+    .hero h1 {
+      font-size: clamp(36px, 5.5vw, 62px); font-weight: 900; line-height: 1.08;
+      color: #fff; margin-bottom: 20px;
+    }
+    .hero h1 .accent { color: var(--mint); }
+    .hero p {
+      font-size: 18px; color: rgba(255,255,255,.7); margin-bottom: 36px;
+      max-width: 520px; line-height: 1.7;
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex; gap: 32px; margin-top: 48px; flex-wrap: wrap;
+    }
+    .hero-stat h3 { font-size: 28px; font-weight: 800; color: var(--mint); }
+    .hero-stat p  { font-size: 13px; color: rgba(255,255,255,.55); margin-top: 2px; }
+
+    /* Hero visual */
+    .hero-visual {
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px; padding: 28px; backdrop-filter: blur(8px);
+    }
+    .terminal {
+      background: #0a0f1e; border-radius: 10px; overflow: hidden;
+      font-family: 'Courier New', monospace; font-size: 13px;
+    }
+    .terminal-bar {
+      background: #1a1f35; padding: 10px 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .terminal-bar .dot-r { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+    .terminal-bar .dot-y { width: 10px; height: 10px; border-radius: 50%; background: #febc2e; }
+    .terminal-bar .dot-g { width: 10px; height: 10px; border-radius: 50%; background: #28c840; }
+    .terminal-bar span { color: rgba(255,255,255,.4); font-size: 11px; margin-left: 8px; }
+    .terminal-body { padding: 18px; line-height: 2; }
+    .t-cmd  { color: #2DD4BF; }
+    .t-out  { color: rgba(255,255,255,.6); }
+    .t-ok   { color: #28c840; }
+    .t-warn { color: #febc2e; }
+    .t-cursor { display: inline-block; width: 8px; height: 14px; background: var(--mint); vertical-align: middle; animation: blink 1.1s step-end infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+    .status-pills { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    .pill {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 8px; padding: 10px 14px;
+    }
+    .pill .indicator { width: 8px; height: 8px; border-radius: 50%; background: #28c840; flex-shrink: 0; }
+    .pill-text { flex: 1; }
+    .pill-text strong { color: #fff; font-size: 13px; display: block; }
+    .pill-text span { color: rgba(255,255,255,.4); font-size: 11px; }
+    .pill-badge { font-size: 11px; font-weight: 700; background: rgba(45,212,191,.15); color: var(--mint); padding: 3px 9px; border-radius: 12px; }
+
+    /* ── Logos strip ───────────────────────────────────────────────────── */
+    #logos {
+      background: #f8fafc; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 28px 0;
+    }
+    .logos-inner {
+      display: flex; align-items: center; gap: 48px;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .logos-inner span { font-size: 13px; font-weight: 700; color: #94A3B8; letter-spacing: .05em; text-transform: uppercase; }
+    .logos-label { font-size: 12px; color: #94A3B8; margin-right: 12px; white-space: nowrap; }
+
+    /* ── How it works ──────────────────────────────────────────────────── */
+    #how { padding: 90px 0; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; margin-top: 56px; }
+    .steps::before {
+      content: ''; position: absolute; top: 36px; left: calc(16.66% + 24px);
+      width: calc(66.66% - 48px); height: 2px; background: linear-gradient(90deg, var(--teal), var(--mint));
+      z-index: 0;
+    }
+    .step { text-align: center; padding: 0 24px; position: relative; z-index: 1; }
+    .step-num {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: var(--navy); border: 3px solid var(--teal);
+      color: var(--mint); font-size: 24px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; position: relative; z-index: 2;
+    }
+    .step h3 { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+    .step p  { font-size: 15px; color: var(--muted); }
+
+    /* ── Use Cases ─────────────────────────────────────────────────────── */
+    #use-cases { padding: 90px 0; background: #f8fafc; }
+    .use-cases-header { text-align: center; margin-bottom: 48px; }
+    .use-cases-header p.section-sub { margin: 0 auto; }
+
+    .industry-tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 40px; }
+    .tab-btn {
+      padding: 9px 20px; border-radius: 7px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--muted); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+    .tab-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .tab-btn.active { background: var(--navy); border-color: var(--navy); color: var(--mint); }
+
+    .industry-panel { display: none; }
+    .industry-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+    .industry-hero {
+      background: linear-gradient(135deg, var(--navy), #0f2660);
+      border-radius: 16px; padding: 36px; color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .industry-hero .ind-icon { font-size: 48px; margin-bottom: 20px; }
+    .industry-hero h3 { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 12px; }
+    .industry-hero p { color: rgba(255,255,255,.7); font-size: 15px; line-height: 1.7; margin-bottom: 24px; }
+    .industry-hero .roi {
+      background: rgba(45,212,191,.15); border: 1px solid rgba(45,212,191,.3);
+      border-radius: 10px; padding: 14px 18px;
+    }
+    .industry-hero .roi strong { color: var(--mint); font-size: 22px; display: block; }
+    .industry-hero .roi span { color: rgba(255,255,255,.6); font-size: 13px; }
+
+    .agent-cards { display: flex; flex-direction: column; gap: 14px; }
+    .agent-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; display: flex; align-items: flex-start; gap: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .agent-card:hover { border-color: var(--teal); box-shadow: 0 4px 16px rgba(13,148,136,.1); }
+    .agent-icon {
+      width: 42px; height: 42px; border-radius: 10px; background: var(--light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .agent-card h4 { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .agent-card p  { font-size: 13px; color: var(--muted); }
+    .agent-tag {
+      display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700;
+      color: var(--teal); background: var(--light); padding: 3px 10px;
+      border-radius: 12px; border: 1px solid var(--mint);
+    }
+
+    /* ── Technology ────────────────────────────────────────────────────── */
+    #technology { padding: 90px 0; }
+    .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; margin-top: 48px; }
+    .tech-layers { display: flex; flex-direction: column; gap: 0; border-radius: 14px; overflow: hidden; }
+    .tech-layer {
+      padding: 20px 24px; display: flex; align-items: center; gap: 16px;
+      transition: filter .2s;
+    }
+    .tech-layer:hover { filter: brightness(1.1); }
+    .tl-1 { background: #0D9488; }
+    .tl-2 { background: #1C7293; }
+    .tl-3 { background: #065A82; }
+    .tl-4 { background: #0D1B4E; }
+    .layer-num {
+      width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .layer-info h4 { color: #fff; font-size: 14px; font-weight: 700; }
+    .layer-info p  { color: rgba(255,255,255,.7); font-size: 13px; margin-top: 2px; }
+    .tech-security {
+      background: var(--light); border: 1px solid var(--mint);
+      border-radius: 12px; padding: 18px 20px; margin-top: 12px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .tech-security .lock { font-size: 22px; }
+    .tech-security h4 { font-size: 14px; font-weight: 700; color: var(--teal); margin-bottom: 4px; }
+    .tech-security p  { font-size: 13px; color: var(--muted); }
+
+    .tech-content .section-tag { display: block; }
+    .tech-points { margin-top: 28px; display: flex; flex-direction: column; gap: 18px; }
+    .tech-point { display: flex; gap: 14px; }
+    .tech-point .tp-icon {
+      width: 44px; height: 44px; background: var(--light); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .tech-point h4 { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .tech-point p  { font-size: 14px; color: var(--muted); }
+
+    /* ── Pricing ───────────────────────────────────────────────────────── */
+    #pricing { padding: 90px 0; background: #f8fafc; }
+    .pricing-header { text-align: center; margin-bottom: 52px; }
+    .pricing-header p.section-sub { margin: 0 auto; }
+    .pricing-note {
+      text-align: center; margin-top: 12px; font-size: 14px; color: var(--muted); font-style: italic;
+    }
+    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .plan {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 32px 28px; position: relative; transition: box-shadow .25s, transform .2s;
+    }
+    .plan:hover { box-shadow: 0 8px 32px rgba(13,27,78,.1); transform: translateY(-2px); }
+    .plan.popular {
+      border-color: var(--teal); border-width: 2px;
+      box-shadow: 0 4px 24px rgba(13,148,136,.18);
+    }
+    .popular-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--teal); color: #fff; font-size: 11px; font-weight: 800;
+      padding: 5px 18px; border-radius: 20px; white-space: nowrap; letter-spacing: .06em;
+    }
+    .plan-name { font-size: 13px; font-weight: 700; color: var(--teal); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+    .plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+    .plan-price .amount { font-size: 44px; font-weight: 900; color: var(--navy); }
+    .plan-price .per    { font-size: 15px; color: var(--muted); }
+
+    .plan-divider { height: 1px; background: var(--border); margin-bottom: 22px; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px; }
+    .plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--dark); }
+    .plan-features li .check { color: var(--teal); font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .plan-features li .cross { color: #CBD5E1; font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .plan-cta { display: block; text-align: center; }
+
+    /* ── Testimonials ──────────────────────────────────────────────────── */
+    #testimonials { padding: 80px 0; }
+    .testimonials-header { text-align: center; margin-bottom: 48px; }
+    .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .testi-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 28px; position: relative;
+    }
+    .testi-card::before {
+      content: '\201C'; font-size: 56px; line-height: 1; color: var(--mint);
+      position: absolute; top: 16px; left: 20px; font-family: Georgia, serif;
+    }
+    .testi-text { font-size: 15px; color: var(--dark); line-height: 1.7; margin: 28px 0 20px; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--navy));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 16px;
+    }
+    .testi-name  { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .testi-title { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .testi-stars { color: #F59E0B; font-size: 14px; margin-bottom: 4px; }
+
+    /* ── FAQ ───────────────────────────────────────────────────────────── */
+    #faq { padding: 90px 0; background: #f8fafc; }
+    .faq-header { text-align: center; margin-bottom: 48px; }
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 900px; margin: 0 auto; }
+    .faq-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%; background: none; border: none; cursor: pointer;
+      padding: 20px 22px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 15px; font-weight: 600; color: var(--navy); text-align: left; gap: 12px;
+    }
+    .faq-q .arrow { color: var(--teal); font-size: 18px; transition: transform .25s; flex-shrink: 0; }
+    .faq-q.open .arrow { transform: rotate(45deg); }
+    .faq-a {
+      display: none; padding: 0 22px 20px; font-size: 14px; color: var(--muted); line-height: 1.7;
+    }
+    .faq-a.open { display: block; }
+
+    /* ── CTA Banner ────────────────────────────────────────────────────── */
+    #cta {
+      background: linear-gradient(135deg, var(--navy), #0f2660);
+      padding: 80px 0; text-align: center; color: #fff;
+    }
+    #cta h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; color: #fff; margin-bottom: 16px; }
+    #cta .accent { color: var(--mint); }
+    #cta p { font-size: 18px; color: rgba(255,255,255,.7); max-width: 500px; margin: 0 auto 36px; }
+    .cta-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; color: var(--navy); font-weight: 700;
+      padding: 14px 28px; border-radius: 8px; text-decoration: none;
+      font-size: 15px; transition: background .2s, transform .15s;
+    }
+    .btn-white:hover { background: var(--light); transform: translateY(-1px); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.1); color: #fff; font-weight: 600;
+      padding: 14px 28px; border-radius: 8px; text-decoration: none;
+      font-size: 15px; border: 1px solid rgba(255,255,255,.2); transition: all .2s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.18); }
+
+    /* ── Footer ────────────────────────────────────────────────────────── */
+    footer {
+      background: #0a0f1e; color: rgba(255,255,255,.6); padding: 56px 0 32px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+    .footer-brand .logo { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .footer-brand .logo .star { color: var(--mint); font-size: 22px; }
+    .footer-brand .logo span { color: #fff; font-weight: 800; font-size: 18px; }
+    .footer-brand p { font-size: 14px; line-height: 1.7; max-width: 260px; }
+    .footer-col h4 { color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 16px; }
+    .footer-col a { display: block; color: rgba(255,255,255,.55); font-size: 14px; text-decoration: none; margin-bottom: 10px; transition: color .2s; }
+    .footer-col a:hover { color: var(--mint); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.08); padding-top: 28px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      font-size: 13px;
+    }
+    .footer-bottom .powered { display: flex; align-items: center; gap: 8px; }
+    .nvidia-badge {
+      background: rgba(118,185,0,.15); border: 1px solid rgba(118,185,0,.3);
+      color: #76b900; padding: 4px 12px; border-radius: 12px;
+      font-size: 12px; font-weight: 700;
+    }
+
+    /* ── Responsive ────────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-grid        { grid-template-columns: 1fr; }
+      .hero-visual      { display: none; }
+      .steps            { grid-template-columns: 1fr; }
+      .steps::before    { display: none; }
+      .step             { padding: 20px 0; }
+      .industry-panel.active { grid-template-columns: 1fr; }
+      .tech-grid        { grid-template-columns: 1fr; }
+      .plans            { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+      .testi-grid       { grid-template-columns: 1fr; }
+      .faq-grid         { grid-template-columns: 1fr; }
+      .footer-grid      { grid-template-columns: 1fr 1fr; }
+      .footer-brand     { grid-column: span 2; }
+      .nav-links        { display: none; }
+    }
+    @media (max-width: 600px) {
+      #hero { padding: 64px 0 56px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-brand { grid-column: span 1; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       AUTH MODAL
+    ═══════════════════════════════════════════════════════════════════ */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(10, 15, 30, 0.75); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 460px;
+      padding: 40px; position: relative; box-shadow: 0 24px 80px rgba(0,0,0,.35);
+      margin: 16px;
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 18px;
+      background: none; border: none; font-size: 22px; color: #94A3B8;
+      cursor: pointer; line-height: 1; transition: color .2s;
+    }
+    .modal-close:hover { color: var(--navy); }
+    .modal-logo {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 24px;
+    }
+    .modal-logo .star { color: var(--mint); font-size: 20px; }
+    .modal-logo span { font-weight: 800; font-size: 17px; color: var(--navy); }
+    .modal-tabs {
+      display: flex; border-bottom: 2px solid var(--border); margin-bottom: 28px;
+    }
+    .modal-tab {
+      flex: 1; padding: 10px; text-align: center; font-size: 15px; font-weight: 600;
+      color: var(--muted); background: none; border: none; cursor: pointer;
+      border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .2s;
+    }
+    .modal-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+    .auth-form { display: flex; flex-direction: column; gap: 16px; }
+    .auth-form.hidden { display: none; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--dark); }
+    .form-group input {
+      padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 15px; color: var(--dark); outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,.12); }
+    .form-group input.error { border-color: #EF4444; }
+    .auth-submit {
+      background: var(--teal); color: #fff; border: none; border-radius: 9px;
+      padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: background .2s, transform .1s; margin-top: 4px;
+    }
+    .auth-submit:hover { background: #0b7a6e; transform: translateY(-1px); }
+    .auth-submit:disabled { background: #94A3B8; cursor: not-allowed; transform: none; }
+    .auth-error {
+      background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px;
+      padding: 10px 14px; font-size: 13px; color: #DC2626; display: none;
+    }
+    .auth-error.show { display: block; }
+    .auth-divider { text-align: center; font-size: 13px; color: var(--muted); margin: 4px 0; }
+    .auth-terms { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; }
+    .auth-terms a { color: var(--teal); text-decoration: none; }
+    .auth-success {
+      display: none; flex-direction: column; align-items: center; gap: 14px;
+      text-align: center; padding: 12px 0;
+    }
+    .auth-success.show { display: flex; }
+    .auth-success .success-icon { font-size: 48px; }
+    .auth-success h3 { font-size: 20px; font-weight: 700; color: var(--navy); }
+    .auth-success p { font-size: 14px; color: var(--muted); }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       PAYMENT MODAL (STRIPE)
+    ═══════════════════════════════════════════════════════════════════ */
+    .payment-modal-box {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 520px;
+      position: relative; box-shadow: 0 24px 80px rgba(0,0,0,.35);
+      margin: 16px; overflow: hidden;
+    }
+    .payment-header {
+      background: linear-gradient(135deg, var(--navy), #0f2660);
+      padding: 28px 32px 24px; color: #fff;
+    }
+    .payment-header h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .payment-header p { font-size: 14px; color: rgba(255,255,255,.65); }
+    .payment-plan-badge {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+      border-radius: 8px; padding: 8px 14px;
+    }
+    .payment-plan-badge .plan-label { font-size: 13px; color: var(--mint); font-weight: 700; }
+    .payment-plan-badge .plan-price-badge { font-size: 22px; font-weight: 900; color: #fff; }
+    .payment-plan-badge .plan-cycle { font-size: 13px; color: rgba(255,255,255,.55); }
+    .payment-body { padding: 28px 32px; }
+    .payment-section-label {
+      font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .08em;
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .stripe-element-wrapper {
+      border: 1.5px solid var(--border); border-radius: 9px;
+      padding: 14px; margin-bottom: 16px; transition: border-color .2s;
+    }
+    .stripe-element-wrapper:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,.12); }
+    #card-errors {
+      color: #DC2626; font-size: 13px; margin-bottom: 14px; min-height: 20px;
+    }
+    .payment-total {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 20px;
+    }
+    .payment-total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; color: var(--muted); margin-bottom: 6px;
+    }
+    .payment-total-row:last-child { margin-bottom: 0; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+    .payment-total-row.total { font-weight: 700; color: var(--dark); font-size: 16px; }
+    .pay-btn {
+      width: 100%; background: var(--teal); color: #fff; border: none; border-radius: 10px;
+      padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+      transition: background .2s, transform .1s; display: flex; align-items: center;
+      justify-content: center; gap: 8px;
+    }
+    .pay-btn:hover { background: #0b7a6e; transform: translateY(-1px); }
+    .pay-btn:disabled { background: #94A3B8; cursor: not-allowed; transform: none; }
+    .pay-btn .spinner {
+      width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pay-btn.loading .spinner { display: block; }
+    .pay-btn.loading .btn-text { display: none; }
+    .stripe-badge {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      margin-top: 14px; font-size: 12px; color: var(--muted);
+    }
+    .stripe-badge svg { opacity: .5; }
+    .payment-success {
+      display: none; flex-direction: column; align-items: center; gap: 16px;
+      text-align: center; padding: 40px 32px;
+    }
+    .payment-success.show { display: flex; }
+    .payment-success .success-icon { font-size: 56px; }
+    .payment-success h3 { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .payment-success p { font-size: 15px; color: var(--muted); max-width: 340px; line-height: 1.6; }
+    .payment-success .next-steps {
+      background: var(--light); border: 1px solid var(--mint);
+      border-radius: 12px; padding: 16px 20px; text-align: left; width: 100%;
+    }
+    .payment-success .next-steps h4 { font-size: 14px; font-weight: 700; color: var(--teal); margin-bottom: 8px; }
+    .payment-success .next-steps p { font-size: 13px; color: var(--muted); margin: 0; }
+
+    /* ── Booking Modal ─────────────────────────────────────────────────── */
+    .booking-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,.55); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .booking-overlay.open { opacity: 1; pointer-events: all; }
+    .booking-box {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto; position: relative;
+      box-shadow: 0 24px 60px rgba(0,0,0,.25);
+    }
+    .booking-header {
+      background: linear-gradient(135deg, var(--navy), #0f2660);
+      border-radius: 16px 16px 0 0; padding: 28px 32px 22px;
+      color: #fff; position: relative;
+    }
+    .booking-header h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .booking-header p  { font-size: 14px; color: rgba(255,255,255,.65); }
+    .booking-close {
+      position: absolute; top: 16px; right: 18px;
+      background: rgba(255,255,255,.1); border: none; color: rgba(255,255,255,.7);
+      width: 32px; height: 32px; border-radius: 50%; font-size: 20px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .booking-close:hover { background: rgba(255,255,255,.2); }
+    .booking-steps {
+      display: flex; padding: 0 32px; background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .booking-step {
+      display: flex; align-items: center; gap: 8px; padding: 14px 0; flex: 1;
+      font-size: 13px; font-weight: 600; color: #94A3B8;
+      border-bottom: 2px solid transparent;
+      transition: color .2s;
+    }
+    .booking-step.active { color: var(--teal); border-bottom-color: var(--teal); }
+    .booking-step.done   { color: var(--teal); }
+    .booking-step .step-num {
+      width: 22px; height: 22px; border-radius: 50%; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: #E2E8F0; color: #64748B; font-weight: 700; flex-shrink: 0;
+    }
+    .booking-step.active .step-num { background: var(--teal); color: #fff; }
+    .booking-step.done   .step-num { background: var(--teal); color: #fff; }
+    .booking-body { padding: 28px 32px; }
+
+    /* Calendar */
+    .cal-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .cal-month { font-size: 17px; font-weight: 700; color: var(--navy); }
+    .cal-arrow {
+      background: none; border: 1px solid var(--border); border-radius: 7px;
+      width: 34px; height: 34px; cursor: pointer; font-size: 17px;
+      color: var(--muted); display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .cal-arrow:hover { border-color: var(--teal); color: var(--teal); }
+    .cal-arrow:disabled { opacity: .35; cursor: not-allowed; }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .cal-header { text-align: center; font-size: 12px; font-weight: 600; color: #94A3B8; padding: 6px 0; }
+    .cal-day {
+      text-align: center; padding: 9px 4px; border-radius: 8px;
+      font-size: 14px; cursor: pointer; font-weight: 500;
+      color: var(--dark); transition: all .15s; border: 2px solid transparent;
+    }
+    .cal-day:hover:not(.disabled):not(.empty) { background: var(--light); border-color: var(--mint); }
+    .cal-day.selected { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .cal-day.disabled { color: #CBD5E1; cursor: not-allowed; }
+    .cal-day.today    { font-weight: 800; color: var(--teal); }
+    .cal-day.today.selected { color: #fff; }
+    .cal-day.empty    { cursor: default; }
+
+    /* Time slots */
+    .slots-title    { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .slots-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+    .slot-btn {
+      padding: 10px 6px; border: 2px solid var(--border); border-radius: 8px;
+      background: #fff; font-size: 13px; font-weight: 600; color: var(--dark);
+      cursor: pointer; text-align: center; transition: all .15s;
+    }
+    .slot-btn:hover  { border-color: var(--teal); color: var(--teal); background: var(--light); }
+    .slot-btn.active { border-color: var(--teal); background: var(--teal); color: #fff; }
+    .slot-btn.taken  { background: #F1F5F9; color: #CBD5E1; cursor: not-allowed; border-color: #E2E8F0; }
+    .slots-loading   { text-align: center; color: var(--muted); padding: 28px 0; font-size: 14px; }
+    .slots-tz        { font-size: 12px; color: #94A3B8; margin-top: 8px; }
+
+    /* Booking form */
+    .booking-form .form-group { margin-bottom: 14px; }
+    .booking-form label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    .booking-form input,
+    .booking-form select,
+    .booking-form textarea {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 14px; color: var(--dark);
+      outline: none; transition: border .2s; font-family: inherit; background: #fff;
+    }
+    .booking-form input:focus,
+    .booking-form select:focus,
+    .booking-form textarea:focus { border-color: var(--teal); }
+    .booking-form textarea { resize: vertical; min-height: 72px; }
+    .booking-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .booking-slot-summary {
+      background: var(--light); border: 1px solid var(--mint); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px;
+    }
+    .booking-slot-summary .slot-icon { font-size: 22px; }
+    .booking-slot-summary .slot-info p      { font-size: 12px; color: var(--muted); }
+    .booking-slot-summary .slot-info strong { font-size: 14px; color: var(--navy); font-weight: 700; }
+    .book-btn {
+      padding: 13px 24px; background: var(--teal); color: #fff;
+      border: none; border-radius: 8px; font-size: 15px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background .2s;
+    }
+    .book-btn:hover { background: #0b7a6e; }
+    .book-btn.loading .book-btn-text { display: none; }
+    .book-btn.loading::after {
+      content: ''; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+      border-radius: 50%; animation: book-spin .7s linear infinite;
+    }
+    @keyframes book-spin { to { transform: rotate(360deg); } }
+    .booking-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+    .book-back {
+      background: none; border: 1.5px solid var(--border); color: var(--muted);
+      padding: 9px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+    .book-back:hover { border-color: var(--teal); color: var(--teal); }
+    .book-next {
+      background: var(--teal); color: #fff; border: none;
+      padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: background .2s;
+    }
+    .book-next:hover:not(:disabled) { background: #0b7a6e; }
+    .book-next:disabled { background: #CBD5E1; cursor: not-allowed; }
+
+    /* Booking success */
+    .booking-success { text-align: center; padding: 8px 0; display: none; }
+    .booking-success.show { display: block; }
+    .booking-success .success-icon { font-size: 52px; margin-bottom: 14px; }
+    .booking-success h3 { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+    .booking-success p  { color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .confirm-box {
+      background: var(--light); border: 1px solid var(--mint); border-radius: 12px;
+      padding: 18px 20px; margin: 20px 0; text-align: left;
+    }
+    .confirm-box p { font-size: 14px; margin-bottom: 8px; color: var(--dark); }
+    .confirm-box p:last-child { margin-bottom: 0; }
+    .confirm-box strong { color: var(--navy); }
+    .booking-error { color: #EF4444; font-size: 13px; margin-bottom: 12px; min-height: 18px; }
+
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <span class="star">★</span>
+      <span>Polaris Intelligence</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">How It Works</a>
+      <a href="#use-cases">Use Cases</a>
+      <a href="#technology">Technology</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-auth" id="nav-auth">
+      <button class="nav-signin" onclick="openAuthModal('signin')">Sign In</button>
+      <button class="nav-cta" onclick="openAuthModal('signup')">Get Started Free</button>
+    </div>
+    <div class="nav-user" id="nav-user" style="display:none;">
+      <div class="nav-avatar" id="nav-avatar">M</div>
+      <span class="nav-username" id="nav-username">User</span>
+      <button class="nav-signout" onclick="signOut()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          Powered by NVIDIA NemoClaw — March 2026
+        </div>
+        <h1>Managed NemoClaw<br><span class="accent">for Every Business.</span></h1>
+        <p>Polaris Intelligence deploys and manages secure AI agent environments for your business. We handle everything. You focus on what your agents do.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="openAuthModal('signup')">→ Start for Free</button>
+          <button class="btn-outline" onclick="openBookingModal()" style="color:var(--mint);border-color:var(--mint);">📅 Book a Free Call</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><h3>99.9%</h3><p>Uptime SLA</p></div>
+          <div class="hero-stat"><h3>&lt; 24h</h3><p>Time to deploy</p></div>
+          <div class="hero-stat"><h3>$0</h3><p>DevOps required</p></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+            <span>polaris-deploy — bash</span>
+          </div>
+          <div class="terminal-body">
+            <div><span class="t-cmd">$</span> <span class="t-out">polaris deploy --plan growth --client acme-corp</span></div>
+            <div><span class="t-ok">✓</span> <span class="t-out">Provisioning NemoClaw sandbox...</span></div>
+            <div><span class="t-ok">✓</span> <span class="t-out">Applying zero-trust security policies</span></div>
+            <div><span class="t-ok">✓</span> <span class="t-out">Configuring Blueprint v2.1.0</span></div>
+            <div><span class="t-ok">✓</span> <span class="t-out">Routing inference through NVIDIA gateway</span></div>
+            <div><span class="t-ok">✓</span> <span class="t-out">Agents deployed and running</span></div>
+            <div><span class="t-warn">→</span> <span class="t-out">Dashboard: app.polarisintelligence.com</span></div>
+            <div><span class="t-cmd">$</span> <span class="t-cursor"></span></div>
+          </div>
+        </div>
+        <div class="status-pills">
+          <div class="pill">
+            <span class="indicator"></span>
+            <div class="pill-text"><strong>Email Triage Agent</strong><span>acme-corp · Running 24/7</span></div>
+            <span class="pill-badge">LIVE</span>
+          </div>
+          <div class="pill">
+            <span class="indicator"></span>
+            <div class="pill-text"><strong>Competitive Intel Agent</strong><span>acme-corp · 142 insights today</span></div>
+            <span class="pill-badge">LIVE</span>
+          </div>
+          <div class="pill">
+            <span class="indicator" style="background:#febc2e"></span>
+            <div class="pill-text"><strong>Document Agent</strong><span>Setting up...</span></div>
+            <span class="pill-badge" style="background:rgba(254,188,46,.15);color:#febc2e">SETUP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Logos ───────────────────────────────────────────────────────────────── -->
+<section id="logos">
+  <div class="container">
+    <div class="logos-inner">
+      <span class="logos-label">Trusted technology</span>
+      <span>NVIDIA NemoClaw</span>
+      <span>OpenClaw Runtime</span>
+      <span>Zero-Trust Security</span>
+      <span>AWS Infrastructure</span>
+      <span>Stripe Billing</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────────────────────────────── -->
+<section id="how">
+  <div class="container">
+    <div class="section-tag">How It Works</div>
+    <h2 class="section-title">Live in 24 hours.<br>No engineering required.</h2>
+    <p class="section-sub">We take care of every technical detail. You go from zero to production-grade AI agents in one business day.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Choose Your Plan</h3>
+        <p>Pick the tier that fits your business. Sign up in minutes. No lengthy procurement, no RFPs, no sales calls unless you want one.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Founder-Led Onboarding</h3>
+        <p>They personally lead your setup call. We configure your NemoClaw environment, security policies, integrations, and blueprints together.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Your Agents Run 24/7</h3>
+        <p>Your AI agents go live on a dedicated, hardened server. Always on. Auto-updated. Monitored. You focus on results and we handle the runtime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Use Cases ──────────────────────────────────────────────────────────── -->
+<section id="use-cases">
+  <div class="container">
+    <div class="use-cases-header">
+      <span class="section-tag">Industry Use Cases</span>
+      <h2 class="section-title">NemoClaw deployment<br>for every business.</h2>
+      <p class="section-sub">Whatever your industry, Polaris deploys the right AI agents for your workflows — secured, managed, and running 24/7.</p>
+    </div>
+
+    <div class="industry-tabs">
+      <button class="tab-btn active" onclick="showIndustry('fintech')">💳 Fintech</button>
+      <button class="tab-btn" onclick="showIndustry('healthcare')">🏥 Healthcare</button>
+      <button class="tab-btn" onclick="showIndustry('legal')">⚖️ Legal</button>
+      <button class="tab-btn" onclick="showIndustry('ecommerce')">🛍️ E-commerce</button>
+      <button class="tab-btn" onclick="showIndustry('saas')">💻 SaaS</button>
+      <button class="tab-btn" onclick="showIndustry('logistics')">🚚 Logistics</button>
+    </div>
+
+    <!-- Fintech -->
+    <div class="industry-panel active" id="panel-fintech">
+      <div class="industry-hero">
+        <div>
+          <div class="ind-icon">💳</div>
+          <h3>Fintech & Financial Services</h3>
+          <p>High compliance requirements and real-time data demands make financial services the ideal NemoClaw use case. Polaris deploys hardened, audit-ready AI agent environments that meet your security requirements without slowing you down.</p>
+        </div>
+        <div class="roi"><strong>60% reduction</strong><span>in manual compliance review time</span></div>
+      </div>
+      <div class="agent-cards">
+        <div class="agent-card">
+          <div class="agent-icon">📊</div>
+          <div>
+            <h4>Transaction Anomaly Monitor</h4>
+            <p>Runs 24/7 scanning transaction patterns. Flags anomalies and sends real-time alerts to your risk team before they escalate.</p>
+            <span class="agent-tag">Risk & Compliance</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">📄</div>
+          <div>
+            <h4>Regulatory Filing Agent</h4>
+            <p>Monitors regulatory changes, drafts compliance reports, and populates filing templates automatically on schedule.</p>
+            <span class="agent-tag">Regulatory Ops</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">🔍</div>
+          <div>
+            <h4>KYC & Onboarding Agent</h4>
+            <p>Automates document collection, verification cross-checks, and AML screening, cutting onboarding time from days to hours.</p>
+            <span class="agent-tag">Customer Ops</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Healthcare -->
+    <div class="industry-panel" id="panel-healthcare">
+      <div class="industry-hero">
+        <div>
+          <div class="ind-icon">🏥</div>
+          <h3>Healthcare & MedTech</h3>
+          <p>Sensitive patient data demands the strictest security. Polaris deploys NemoClaw environments with HIPAA-aligned configurations.</p>
+        </div>
+        <div class="roi"><strong>40% reduction</strong><span>in administrative staff time per week</span></div>
+      </div>
+      <div class="agent-cards">
+        <div class="agent-card">
+          <div class="agent-icon">📋</div>
+          <div>
+            <h4>Clinical Documentation Agent</h4>
+            <p>Transcribes, structures, and files clinical notes from physician dictations, reducing documentation time by up to 70%.</p>
+            <span class="agent-tag">Clinical Ops</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">💊</div>
+          <div>
+            <h4>Prior Authorization Agent</h4>
+            <p>Automates the prior auth workflow, gathers required documentation, submits to payers, and tracks approval status in real time.</p>
+            <span class="agent-tag">Revenue Cycle</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">📅</div>
+          <div>
+            <h4>Patient Follow-Up Agent</h4>
+            <p>Sends personalized follow-up messages, appointment reminders, and care plan check-ins automatically and compliantly.</p>
+            <span class="agent-tag">Patient Engagement</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legal -->
+    <div class="industry-panel" id="panel-legal">
+      <div class="industry-hero">
+        <div>
+          <div class="ind-icon">⚖️</div>
+          <h3>Legal & Professional Services</h3>
+          <p>Law firms and professional services companies deal with confidential documents at scale. Polaris deploys air-gapped NemoClaw environments that never leak client data.</p>
+        </div>
+        <div class="roi"><strong>8 hrs saved</strong><span>per attorney per week on document review</span></div>
+      </div>
+      <div class="agent-cards">
+        <div class="agent-card">
+          <div class="agent-icon">📝</div>
+          <div>
+            <h4>Contract Review Agent</h4>
+            <p>Reviews contracts against a customizable playbook, flags non-standard clauses, missing provisions, and risk items in seconds.</p>
+            <span class="agent-tag">Contract Ops</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">🔎</div>
+          <div>
+            <h4>Legal Research Agent</h4>
+            <p>Researches case law, statutes, and precedents, delivering structured, citable summaries in a fraction of the usual time.</p>
+            <span class="agent-tag">Research</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">📬</div>
+          <div>
+            <h4>Matter Management Agent</h4>
+            <p>Tracks deadlines, files, and billable hours across all matters, generating weekly status reports automatically for partners.</p>
+            <span class="agent-tag">Practice Management</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- E-commerce -->
+    <div class="industry-panel" id="panel-ecommerce">
+      <div class="industry-hero">
+        <div>
+          <div class="ind-icon">🛍️</div>
+          <h3>E-commerce & Retail</h3>
+          <p>E-commerce moves at the speed of the internet. Polaris deploys always-on NemoClaw agents that work through nights and weekends.</p>
+        </div>
+        <div class="roi"><strong>23% increase</strong><span>in repeat purchase rate with AI-driven follow-ups</span></div>
+      </div>
+      <div class="agent-cards">
+        <div class="agent-card">
+          <div class="agent-icon">📦</div>
+          <div>
+            <h4>Inventory Intelligence Agent</h4>
+            <p>Monitors stock levels across warehouses, predicts stockouts, and auto-generates replenishment orders before shelves go empty.</p>
+            <span class="agent-tag">Supply Chain</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">💬</div>
+          <div>
+            <h4>Customer Support Agent</h4>
+            <p>Handles order inquiries, return requests, and tracking questions 24/7, resolving 80%+ of tickets without human intervention.</p>
+            <span class="agent-tag">CX Automation</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">💰</div>
+          <div>
+            <h4>Dynamic Pricing Agent</h4>
+            <p>Monitors competitor prices and demand signals in real time, recommending or automatically applying optimal pricing adjustments.</p>
+            <span class="agent-tag">Revenue Optimization</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SaaS -->
+    <div class="industry-panel" id="panel-saas">
+      <div class="industry-hero">
+        <div>
+          <div class="ind-icon">💻</div>
+          <h3>Enterprise SaaS</h3>
+          <p>SaaS companies need to embed AI agent capabilities into their products fast. Polaris provides managed NemoClaw environments that power AI features for your customers without your team managing any runtime infrastructure.</p>
+        </div>
+        <div class="roi"><strong>4× faster</strong><span>time-to-market for AI-powered product features</span></div>
+      </div>
+      <div class="agent-cards">
+        <div class="agent-card">
+          <div class="agent-icon">🤖</div>
+          <div>
+            <h4>In-Product AI Assistant</h4>
+            <p>Powers your product's AI assistant with a secure, always-on NemoClaw agent without your team building or maintaining the runtime.</p>
+            <span class="agent-tag">Product AI</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">📈</div>
+          <div>
+            <h4>Usage Analytics Agent</h4>
+            <p>Monitors customer behavior, identifies churn signals, and surfaces expansion opportunities, generating daily reports for your CS team.</p>
+            <span class="agent-tag">Customer Success</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">🛠️</div>
+          <div>
+            <h4>Support Triage Agent</h4>
+            <p>Classifies, prioritizes, and routes incoming support tickets, drafts responses for tier-1 issues and escalates complex cases instantly.</p>
+            <span class="agent-tag">Support Ops</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logistics -->
+    <div class="industry-panel" id="panel-logistics">
+      <div class="industry-hero">
+        <div>
+          <div class="ind-icon">🚚</div>
+          <h3>Logistics & Supply Chain</h3>
+          <p>Logistics operations never sleep. From real-time shipment tracking to carrier optimization, our agents automate the operational workflows that cost your team the most time.</p>
+        </div>
+        <div class="roi"><strong>35% reduction</strong><span>in manual dispatch and tracking labor costs</span></div>
+      </div>
+      <div class="agent-cards">
+        <div class="agent-card">
+          <div class="agent-icon">🗺️</div>
+          <div>
+            <h4>Shipment Tracking Agent</h4>
+            <p>Monitors shipments across all carriers in real time, proactively notifies customers and internal teams of delays before they escalate.</p>
+            <span class="agent-tag">Last-Mile Ops</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">🏭</div>
+          <div>
+            <h4>Supplier Communication Agent</h4>
+            <p>Manages routine supplier communication, purchase order follow-ups, delivery confirmations, and exception handling automatically.</p>
+            <span class="agent-tag">Procurement</span>
+          </div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">📊</div>
+          <div>
+            <h4>Demand Forecasting Agent</h4>
+            <p>Analyzes historical order data and external signals to predict demand, reducing excess inventory costs and stockout frequency.</p>
+            <span class="agent-tag">Planning</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Technology ─────────────────────────────────────────────────────────── -->
+<section id="technology">
+  <div class="container">
+    <div class="tech-grid">
+      <div>
+        <div class="tech-layers">
+          <div class="tech-layer tl-1">
+            <div class="layer-num">1</div>
+            <div class="layer-info">
+              <h4>Plugin Layer</h4>
+              <p>TypeScript CLI for sandbox lifecycle management</p>
+            </div>
+          </div>
+          <div class="tech-layer tl-2">
+            <div class="layer-num">2</div>
+            <div class="layer-info">
+              <h4>Blueprint Layer</h4>
+              <p>Python orchestration, versioned, reproducible deployments</p>
+            </div>
+          </div>
+          <div class="tech-layer tl-3">
+            <div class="layer-num">3</div>
+            <div class="layer-info">
+              <h4>Sandbox Layer</h4>
+              <p>OpenShell containers with enforced security policies</p>
+            </div>
+          </div>
+          <div class="tech-layer tl-4">
+            <div class="layer-num">4</div>
+            <div class="layer-info">
+              <h4>Inference Layer</h4>
+              <p>NVIDIA Endpoint routing through secure gateway</p>
+            </div>
+          </div>
+        </div>
+        <div class="tech-security">
+          <span class="lock">🔒</span>
+          <div>
+            <h4>Security-first by default</h4>
+            <p>Every instance enforces network egress controls, filesystem restrictions to <code>/sandbox</code> and <code>/tmp</code>, and full process isolation — out of the box, on every plan.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-content">
+        <span class="section-tag">The Technology</span>
+        <h2 class="section-title">Built on NVIDIA NemoClaw.</h2>
+        <p class="section-sub">The open-source gold standard for secure AI agents — 15.9K GitHub stars, released March 2026.</p>
+        <div class="tech-points">
+          <div class="tech-point">
+            <div class="tp-icon">⚡</div>
+            <div>
+              <h4>Always-on by design</h4>
+              <p>Every deployment runs on a dedicated Linux server with full root access. Agents execute continuously, independently, and without interruption.</p>
+            </div>
+          </div>
+          <div class="tech-point">
+            <div class="tp-icon">🔄</div>
+            <div>
+              <h4>Automatic updates</h4>
+              <p>When NVIDIA releases new NemoClaw versions, we update every managed instance, tested, staged, and applied without any downtime to your agents.</p>
+            </div>
+          </div>
+          <div class="tech-point">
+            <div class="tp-icon">💳</div>
+            <div>
+              <h4>Your own API keys — always</h4>
+              <p>Token costs flow directly through your own API accounts. No markup, no black-box billing. You see exactly what AI costs you.</p>
+            </div>
+          </div>
+          <div class="tech-point">
+            <div class="tp-icon">🌐</div>
+            <div>
+              <h4>Open source foundation</h4>
+              <p>NemoClaw is fully open source on GitHub. You own everything we build for you. No vendor lock-in, ever.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Pricing ─────────────────────────────────────────────────────────────── -->
+<section id="pricing">
+  <div class="container">
+    <div class="pricing-header">
+      <span class="section-tag">Pricing</span>
+      <h2 class="section-title">Simple, transparent pricing.</h2>
+      <p class="section-sub">Three plans. No hidden fees. Cancel any time. AI token costs billed directly to your own API keys with zero markup.</p>
+    </div>
+    <div class="plans">
+
+      <div class="plan">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price"><span class="amount">$99</span><span class="per">/month</span></div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> 1 NemoClaw instance</li>
+          <li><span class="check">✓</span> 1 always-on AI agent</li>
+          <li><span class="check">✓</span> Self-guided setup docs</li>
+          <li><span class="check">✓</span> 99.5% uptime SLA</li>
+          <li><span class="check">✓</span> Auto-updates & daily backups</li>
+          <li><span class="check">✓</span> Zero-trust security by default</li>
+          <li><span class="check">✓</span> Web terminal access</li>
+          <li><span class="check">✓</span> Email support (48h)</li>
+          <li><span class="cross">✗</span> Strategy calls</li>
+          <li><span class="cross">✗</span> Custom integrations</li>
+        </ul>
+        <button class="btn-outline plan-cta" onclick="openPayment('Starter','$99','99')">Get Started</button>
+      </div>
+
+      <div class="plan popular">
+        <div class="popular-badge">★ MOST POPULAR</div>
+        <div class="plan-name">Growth</div>
+        <div class="plan-price"><span class="amount">$399</span><span class="per">/month</span></div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Up to 5 NemoClaw instances</li>
+          <li><span class="check">✓</span> Up to 10 always-on agents</li>
+          <li><span class="check">✓</span> <strong>Founder-led setup call</strong></li>
+          <li><span class="check">✓</span> 99.9% uptime SLA</li>
+          <li><span class="check">✓</span> Auto-updates & daily backups</li>
+          <li><span class="check">✓</span> Hardened security policies</li>
+          <li><span class="check">✓</span> Web terminal + monitoring</li>
+          <li><span class="check">✓</span> Chat + email support (4h)</li>
+          <li><span class="check">✓</span> Monthly strategy call (1hr)</li>
+          <li><span class="check">✓</span> Up to 3 custom integrations</li>
+        </ul>
+        <button class="btn-primary plan-cta" onclick="openPayment('Growth','$399','399')">Get Started</button>
+      </div>
+
+      <div class="plan">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price"><span class="amount">$799</span><span class="per">/month</span></div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Up to 15 NemoClaw instances</li>
+          <li><span class="check">✓</span> Unlimited always-on agents</li>
+          <li><span class="check">✓</span> <strong>Custom onboarding program</strong></li>
+          <li><span class="check">✓</span> 99.95% SLA + contract</li>
+          <li><span class="check">✓</span> Staged rollouts for updates</li>
+          <li><span class="check">✓</span> Custom zero-trust config</li>
+          <li><span class="check">✓</span> Dedicated engineer (1h SLA)</li>
+          <li><span class="check">✓</span> Weekly strategy calls</li>
+          <li><span class="check">✓</span> Unlimited custom integrations</li>
+          <li><span class="check">✓</span> Quarterly compliance report</li>
+        </ul>
+        <button class="btn-outline plan-cta" onclick="openPayment('Enterprise','$799','799')">Contact Us</button>
+      </div>
+    </div>
+    <p class="pricing-note">All plans include your own API key billing. You pay AI providers directly. No hidden token markups.</p>
+  </div>
+</section>
+
+<!-- ── Testimonials ────────────────────────────────────────────────────────── -->
+<section id="testimonials">
+  <div class="container">
+    <div class="testimonials-header">
+      <span class="section-tag">Early Customers</span>
+      <h2 class="section-title">What our beta clients say.</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"We went from 'we want AI agents' to running five of them in production in 48 hours. They walked us through every step. I didn't need to understand any of the infrastructure."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">S</div>
+          <div>
+            <div class="testi-name">Sarah K.</div>
+            <div class="testi-title">COO, Series B Fintech</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Our legal team saves about 8 hours a week per attorney on contract review. The setup was surprisingly painless. Polaris handled everything and our data never left our sandbox."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">D</div>
+          <div>
+            <div class="testi-name">David M.</div>
+            <div class="testi-title">Managing Partner, Law Firm</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The fact that tokens go through our own API keys was the deciding factor. We know exactly what AI costs us, with zero markup. That kind of transparency is rare."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">A</div>
+          <div>
+            <div class="testi-name">Aisha R.</div>
+            <div class="testi-title">VP Engineering, E-commerce</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ─────────────────────────────────────────────────────────────────── -->
+<section id="faq">
+  <div class="container">
+    <div class="faq-header">
+      <span class="section-tag">FAQ</span>
+      <h2 class="section-title">Common questions.</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What exactly is NemoClaw? <span class="arrow">+</span>
+        </button>
+        <div class="faq-a">NemoClaw is NVIDIA's open-source reference stack for deploying secure, always-on OpenClaw AI agents. Released in alpha in March 2026, it provides a four-layer architecture that enables secure, isolated, production-grade AI agent deployment.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Do I need any technical skills? <span class="arrow">+</span>
+        </button>
+        <div class="faq-a">None at all. That's the point. Polaris Intelligence handles every technical aspect of your NemoClaw deployment, including provisioning, security configuration, updates, and monitoring. You just tell us what you want your agents to do, and we make it happen.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How are AI token costs handled? <span class="arrow">+</span>
+        </button>
+        <div class="faq-a">Token costs are billed directly through your own API accounts with AI providers. We never markup AI costs or sit between you and your AI provider. Your Polaris subscription covers the hosting and management, that's it.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Is my data secure? <span class="arrow">+</span>
+        </button>
+        <div class="faq-a">Yes. Every Polaris-managed NemoClaw instance runs in an isolated sandbox with strict network egress controls, filesystem restrictions, and process isolation. Your agents can only access what they're explicitly permitted to access. We also perform daily encrypted backups.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What does "founder-led setup" mean? <span class="arrow">+</span>
+        </button>
+        <div class="faq-a">On Growth and Enterprise plans, the founder of Polaris Intelligence personally leads your onboarding call. Together, you'll define your use cases, configure your agent blueprints, set security policies, and connect integrations. You walk away with a production-ready system, not a template.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Can I cancel any time? <span class="arrow">+</span>
+        </button>
+        <div class="faq-a">Yes. Starter and Growth plans are month-to-month with no long-term commitment. Enterprise plans include a minimum 6-month term given the custom setup involved. You can export and take your NemoClaw configuration with you at any time, with no lock-in.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How long does deployment take? <span class="arrow">+</span>
+        </button>
+        <div class="faq-a">Most Starter deployments are live within a few hours of signup. Growth deployments, which include the founder-led onboarding call, typically go live within 24 hours of your setup call. Enterprise deployments with custom configurations take 2 to 5 business days.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How is Polaris different from MyClaw? <span class="arrow">+</span>
+        </button>
+        <div class="faq-a">MyClaw is excellent for individuals and developers who want simple, affordable OpenClaw hosting. Polaris targets business teams and goes further with founder-led onboarding, custom security policies, strategy advisory, compliance reports, and SLA contracts.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ─────────────────────────────────────────────────────────────────── -->
+<section id="cta">
+  <div class="container">
+    <h2>Don't navigate AI alone.<br><span class="accent">Let Polaris guide you.</span></h2>
+    <p>Book a free 30-minute discovery call. No pressure, no pitch.</p>
+    <div class="cta-actions">
+      <button onclick="openBookingModal()" class="btn-white">→ Book a Free Call</button>
+      <a href="#pricing" class="btn-ghost">View Pricing</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ──────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><span class="star">★</span><span>Polaris Intelligence</span></div>
+        <p>Your north star for AI strategy. Managed NemoClaw hosting and done-for-you AI agent deployment for businesses that want to move fast.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#how">How It Works</a>
+        <a href="#use-cases">Use Cases</a>
+        <a href="#technology">Technology</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <div class="footer-col">
+        <h4>Industries</h4>
+        <a href="#use-cases">Fintech</a>
+        <a href="#use-cases">Healthcare</a>
+        <a href="#use-cases">Legal</a>
+        <a href="#use-cases">E-commerce</a>
+        <a href="#use-cases">SaaS</a>
+        <a href="#use-cases">Logistics</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="mailto:contact@polarisintelligence.com">Contact</a>
+        <a href="#">Blog</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Polaris Intelligence. All rights reserved.</span>
+      <div class="powered">
+        <span>Built on</span>
+        <span class="nvidia-badge">NVIDIA NemoClaw</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     AUTH MODAL
+════════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAuthModal()">×</button>
+    <div class="modal-logo">
+      <span class="star">★</span>
+      <span>Polaris Intelligence</span>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+      <button class="modal-tab" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <div class="auth-error" id="auth-error"></div>
+
+    <!-- Sign In Form -->
+    <form class="auth-form" id="form-signin" onsubmit="handleSignIn(event)">
+      <div class="form-group">
+        <label for="signin-email">Email address</label>
+        <input type="email" id="signin-email" placeholder="you@company.com" required />
+      </div>
+      <div class="form-group">
+        <label for="signin-password">Password</label>
+        <input type="password" id="signin-password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="auth-submit" id="signin-btn">Sign In</button>
+      <p class="auth-divider">Don't have an account? <a href="#" onclick="switchTab('signup'); return false;" style="color:var(--teal);text-decoration:none;font-weight:600;">Create one →</a></p>
+    </form>
+
+    <!-- Sign Up Form -->
+    <form class="auth-form hidden" id="form-signup" onsubmit="handleSignUp(event)">
+      <div class="form-group">
+        <label for="signup-name">Full name</label>
+        <input type="text" id="signup-name" placeholder="Jane Smith" required />
+      </div>
+      <div class="form-group">
+        <label for="signup-company">Company name</label>
+        <input type="text" id="signup-company" placeholder="Acme Corp" />
+      </div>
+      <div class="form-group">
+        <label for="signup-email">Email address</label>
+        <input type="email" id="signup-email" placeholder="you@company.com" required />
+      </div>
+      <div class="form-group">
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" placeholder="Min. 8 characters" required minlength="8" />
+      </div>
+      <button type="submit" class="auth-submit" id="signup-btn">Create Account</button>
+      <p class="auth-terms">By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+    </form>
+
+    <!-- Success state -->
+    <div class="auth-success" id="auth-success">
+      <div class="success-icon">🎉</div>
+      <h3 id="auth-success-title">Welcome to Polaris!</h3>
+      <p id="auth-success-msg">You're signed in. Ready to deploy your first AI agent?</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     PAYMENT MODAL (STRIPE)
+════════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="payment-modal-box">
+    <button class="modal-close" onclick="closePaymentModal()" style="color:rgba(255,255,255,.6);top:18px;right:20px;">×</button>
+
+    <!-- Header -->
+    <div class="payment-header">
+      <h3>Complete your subscription</h3>
+      <p>Secure checkout powered by Stripe</p>
+      <div class="payment-plan-badge">
+        <span class="plan-label" id="pay-plan-name">Growth</span>
+        <span class="plan-price-badge" id="pay-plan-amount">$799</span>
+        <span class="plan-cycle">/month</span>
+      </div>
+    </div>
+
+    <!-- Payment form body -->
+    <div class="payment-body" id="payment-form-body">
+      <p class="payment-section-label">Payment details</p>
+
+      <form id="payment-form">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label for="cardholder-name" style="font-size:13px;font-weight:600;color:#374151;">Cardholder name</label>
+          <input type="text" id="cardholder-name" placeholder="Jane Smith" style="margin-top:6px;" required />
+        </div>
+
+        <div class="payment-section-label" style="margin-top:18px;">Card information</div>
+        <div class="stripe-element-wrapper" id="card-element-wrapper">
+          <!-- Stripe Card Element mounts here -->
+          <div id="card-element"></div>
+        </div>
+        <div id="card-errors" role="alert"></div>
+
+        <div class="payment-total">
+          <div class="payment-total-row total">
+            <span>Due today (monthly)</span>
+            <span id="total-monthly">$399.00</span>
+          </div>
+        </div>
+
+        <button type="submit" class="pay-btn" id="pay-btn">
+          <span class="btn-text" id="pay-btn-text">🔒 Pay now</span>
+          <span class="spinner"></span>
+        </button>
+
+        <div class="stripe-badge">
+          <svg width="40" height="16" viewBox="0 0 40 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="13" font-size="11" font-family="Arial" font-weight="700" fill="#6772E5">stripe</text>
+          </svg>
+          <span>All payments are secure and encrypted</span>
+        </div>
+      </form>
+    </div>
+
+    <!-- Success state -->
+    <div class="payment-success" id="payment-success">
+      <div class="success-icon">✅</div>
+      <h3>You're all set!</h3>
+      <p>Your <strong id="success-plan-name">Growth</strong> plan is now active. Check your email for your onboarding instructions and calendar invite.</p>
+      <div class="next-steps">
+        <h4>What happens next</h4>
+        <p>Our team will reach out within 2 hours to schedule your setup call and begin configuring your NemoClaw environment.</p>
+      </div>
+      <button class="btn-primary" onclick="closePaymentModal()" style="width:100%;justify-content:center;margin-top:8px;">
+        Back to Polaris →
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════════
+     BOOKING MODAL
+════════════════════════════════════════════════════════════════════════════ -->
+<div class="booking-overlay" id="booking-modal">
+  <div class="booking-box">
+
+    <!-- Header -->
+    <div class="booking-header">
+      <button class="booking-close" onclick="closeBookingModal()">×</button>
+      <h3>📅 Book a Free Discovery Call</h3>
+      <p>30 minutes · No pitch · We'll explore your AI needs and walk you through NemoClaw</p>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="booking-steps" id="booking-step-indicator">
+      <div class="booking-step active" id="bstep-1"><span class="step-num">1</span>&nbsp;Date</div>
+      <div class="booking-step" id="bstep-2"><span class="step-num">2</span>&nbsp;Time</div>
+      <div class="booking-step" id="bstep-3"><span class="step-num">3</span>&nbsp;Details</div>
+    </div>
+
+    <div class="booking-body">
+
+      <!-- STEP 1: Calendar -->
+      <div id="book-step-1">
+        <div class="cal-nav">
+          <button class="cal-arrow" id="cal-prev" onclick="calPrevMonth()">‹</button>
+          <span class="cal-month" id="cal-month-label"></span>
+          <button class="cal-arrow" id="cal-next" onclick="calNextMonth()">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="booking-nav">
+          <span style="font-size:12px;color:#94A3B8;">Mon – Fri only · Central Time</span>
+          <button class="book-next" id="cal-next-btn" onclick="goToStep(2)" disabled>Choose Time →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Time Slots -->
+      <div id="book-step-2" style="display:none;">
+        <div class="slots-title" id="slots-date-label"></div>
+        <div class="slots-subtitle">Available times in Central Time (CT)</div>
+        <div id="slots-container"><div class="slots-loading">Loading available times…</div></div>
+        <div class="slots-tz">Can't find a time? <a href="mailto:contact@polarisintelligence.com" style="color:var(--teal);font-weight:600;">Email us →</a></div>
+        <div class="booking-nav">
+          <button class="book-back" onclick="goToStep(1)">← Back</button>
+          <button class="book-next" id="slots-next-btn" onclick="goToStep(3)" disabled>Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Contact Details -->
+      <div id="book-step-3" style="display:none;">
+        <div class="booking-slot-summary" id="booking-slot-summary">
+          <span class="slot-icon">🗓</span>
+          <div class="slot-info">
+            <p>Your selected time</p>
+            <strong id="summary-datetime">—</strong>
+          </div>
+        </div>
+        <div class="booking-error" id="booking-error"></div>
+        <form class="booking-form" id="booking-form" onsubmit="submitBooking(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="book-name">Full name *</label>
+              <input type="text" id="book-name" placeholder="Jane Smith" required />
+            </div>
+            <div class="form-group">
+              <label for="book-email">Email *</label>
+              <input type="email" id="book-email" placeholder="you@company.com" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="book-company">Company</label>
+              <input type="text" id="book-company" placeholder="Acme Corp" />
+            </div>
+            <div class="form-group">
+              <label for="book-plan">Plan interest</label>
+              <select id="book-plan">
+                <option value="">Not sure yet</option>
+                <option value="Starter">Starter ($99/mo)</option>
+                <option value="Growth">Growth ($399/mo)</option>
+                <option value="Enterprise">Enterprise ($799/mo)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="book-notes">What would you like to automate? (optional)</label>
+            <textarea id="book-notes" placeholder="e.g. We want to automate client onboarding and contract review…"></textarea>
+          </div>
+          <div class="booking-nav" style="margin-top:12px;">
+            <button type="button" class="book-back" onclick="goToStep(2)">← Back</button>
+            <button type="submit" class="book-btn" id="book-submit-btn">
+              <span class="book-btn-text">Confirm Booking →</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="booking-success" id="booking-success">
+        <div class="success-icon">✅</div>
+        <h3>You're booked!</h3>
+        <p>A confirmation and calendar invite will be sent to your email.</p>
+        <div class="confirm-box">
+          <p>📅 <strong id="confirm-date"></strong></p>
+          <p>🕐 <strong id="confirm-time"></strong> CT</p>
+          <p>👤 <strong id="confirm-name"></strong></p>
+          <p>📧 <strong id="confirm-email"></strong></p>
+        </div>
+        <p style="font-size:13px;color:var(--muted);">We look forward to speaking with you. Reply to your confirmation email to reschedule.</p>
+        <button class="btn-primary" onclick="closeBookingModal()" style="width:100%;justify-content:center;margin-top:20px;">
+          Back to Polaris →
+        </button>
+      </div>
+
+    </div><!-- /booking-body -->
+  </div><!-- /booking-box -->
+</div><!-- /booking-modal -->
+
+
+<script>
+  /* ══════════════════════════════════════════════════════
+     AUTH SYSTEM
+  ══════════════════════════════════════════════════════ */
+
+  // Simple in-memory + localStorage auth (swap for real backend in production)
+  const AUTH_KEY = 'polaris_user';
+
+  function getUser() {
+    try { return JSON.parse(localStorage.getItem(AUTH_KEY)); } catch { return null; }
+  }
+
+  function setUser(user) {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+  }
+
+  function clearUser() {
+    localStorage.removeItem(AUTH_KEY);
+  }
+
+  function updateNavAuth() {
+    const user = getUser();
+    const authEl  = document.getElementById('nav-auth');
+    const userEl  = document.getElementById('nav-user');
+    if (user) {
+      authEl.style.display = 'none';
+      userEl.style.display = 'flex';
+      document.getElementById('nav-avatar').textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('nav-username').textContent = user.name.split(' ')[0];
+    } else {
+      authEl.style.display = 'flex';
+      userEl.style.display = 'none';
+    }
+  }
+
+  function openAuthModal(tab) {
+    document.getElementById('auth-modal').classList.add('open');
+    document.getElementById('auth-success').classList.remove('show');
+    document.getElementById('form-signin').classList.remove('hidden');
+    document.getElementById('form-signup').classList.remove('hidden');
+    document.getElementById('auth-error').classList.remove('show');
+    switchTab(tab || 'signin');
+  }
+
+  function closeAuthModal() {
+    document.getElementById('auth-modal').classList.remove('open');
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
+    document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+    document.getElementById('form-signin').classList.toggle('hidden', tab !== 'signin');
+    document.getElementById('form-signup').classList.toggle('hidden', tab !== 'signup');
+    document.getElementById('auth-error').classList.remove('show');
+  }
+
+  function showAuthError(msg) {
+    const el = document.getElementById('auth-error');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  function handleSignIn(e) {
+    e.preventDefault();
+    const email = document.getElementById('signin-email').value.trim();
+    const password = document.getElementById('signin-password').value;
+
+    // Retrieve stored users
+    const users = JSON.parse(localStorage.getItem('polaris_users') || '[]');
+    const user = users.find(u => u.email === email && u.password === password);
+
+    if (!user) {
+      showAuthError('Incorrect email or password. Please try again.');
+      return;
+    }
+
+    setUser({ name: user.name, email: user.email, company: user.company });
+    updateNavAuth();
+    showAuthSuccess(`Welcome back, ${user.name.split(' ')[0]}! You're signed in.`);
+  }
+
+  function handleSignUp(e) {
+    e.preventDefault();
+    const name    = document.getElementById('signup-name').value.trim();
+    const company = document.getElementById('signup-company').value.trim();
+    const email   = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+
+    if (password.length < 8) {
+      showAuthError('Password must be at least 8 characters.');
+      return;
+    }
+
+    // Store user list
+    const users = JSON.parse(localStorage.getItem('polaris_users') || '[]');
+    if (users.find(u => u.email === email)) {
+      showAuthError('An account with this email already exists. Please sign in.');
+      switchTab('signin');
+      return;
+    }
+
+    users.push({ name, company, email, password });
+    localStorage.setItem('polaris_users', JSON.stringify(users));
+
+    setUser({ name, email, company });
+    updateNavAuth();
+    showAuthSuccess(`Account created! Welcome to Polaris, ${name.split(' ')[0]}.`);
+  }
+
+  function showAuthSuccess(msg) {
+    document.getElementById('form-signin').classList.add('hidden');
+    document.getElementById('form-signup').classList.add('hidden');
+    document.getElementById('auth-error').classList.remove('show');
+    const s = document.getElementById('auth-success');
+    document.getElementById('auth-success-msg').textContent = msg;
+    s.classList.add('show');
+    setTimeout(() => closeAuthModal(), 2200);
+  }
+
+  function signOut() {
+    clearUser();
+    updateNavAuth();
+  }
+
+  // Close modal on overlay click
+  document.getElementById('auth-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeAuthModal();
+  });
+
+  // Run on load
+  updateNavAuth();
+
+
+  /* ══════════════════════════════════════════════════════
+     STRIPE PAYMENT SYSTEM
+  ══════════════════════════════════════════════════════ */
+
+  // ─────────────────────────────────────────────────────
+  // CONFIGURATION — replace with your real Stripe keys
+  // ─────────────────────────────────────────────────────
+  const STRIPE_PUBLISHABLE_KEY = 'pk_test_YOUR_STRIPE_PUBLISHABLE_KEY_HERE';
+
+  const PLAN_CONFIG = {
+    'Starter':    { monthly: 99,  priceId: 'price_starter_monthly_id'    },
+    'Growth':     { monthly: 399, priceId: 'price_growth_monthly_id'     },
+    'Enterprise': { monthly: 799, priceId: 'price_enterprise_monthly_id' },
+  };
+
+  let stripe, cardElement;
+  let currentPlan = null;
+
+  function initStripe() {
+    if (stripe) return;
+    try {
+      stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+      const elements = stripe.elements({
+        fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap' }]
+      });
+
+      cardElement = elements.create('card', {
+        style: {
+          base: {
+            fontFamily: '"Segoe UI", system-ui, sans-serif',
+            fontSize: '15px',
+            color: '#1E293B',
+            '::placeholder': { color: '#94A3B8' },
+            iconColor: '#0D9488',
+          },
+          invalid: { color: '#EF4444', iconColor: '#EF4444' }
+        },
+        hidePostalCode: false,
+      });
+
+      cardElement.mount('#card-element');
+
+      cardElement.on('change', function(event) {
+        const errEl = document.getElementById('card-errors');
+        if (event.error) {
+          errEl.textContent = event.error.message;
+        } else {
+          errEl.textContent = '';
+        }
+      });
+    } catch(err) {
+      console.warn('Stripe init note:', err.message);
+    }
+  }
+
+  function openPayment(planName, planPrice, planAmount) {
+    // If not logged in, open auth first
+    const user = getUser();
+    if (!user) {
+      openAuthModal('signup');
+      // After auth closes, the user can click the plan button again
+      return;
+    }
+
+    currentPlan = planName;
+    const cfg = PLAN_CONFIG[planName];
+
+    // Update modal UI
+    document.getElementById('pay-plan-name').textContent   = planName;
+    document.getElementById('pay-plan-amount').textContent = planPrice;
+    document.getElementById('total-monthly').textContent   = '$' + cfg.monthly.toLocaleString() + '.00';
+    document.getElementById('pay-btn-text').textContent    = '🔒 Pay $' + cfg.monthly.toLocaleString() + '/mo';
+    document.getElementById('success-plan-name').textContent = planName;
+
+    // Reset state
+    document.getElementById('payment-form-body').style.display = 'block';
+    document.getElementById('payment-success').classList.remove('show');
+    document.getElementById('card-errors').textContent = '';
+    document.getElementById('pay-btn').classList.remove('loading');
+    document.getElementById('pay-btn').disabled = false;
+
+    // Pre-fill cardholder name
+    const cardholderInput = document.getElementById('cardholder-name');
+    if (user && user.name) cardholderInput.value = user.name;
+
+    document.getElementById('payment-modal').classList.add('open');
+
+    // Initialize Stripe after modal is visible
+    setTimeout(initStripe, 50);
+  }
+
+  function closePaymentModal() {
+    document.getElementById('payment-modal').classList.remove('open');
+  }
+
+  document.getElementById('payment-modal').addEventListener('click', function(e) {
+    if (e.target === this) closePaymentModal();
+  });
+
+  // Handle form submit
+  document.getElementById('payment-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('pay-btn');
+    const errEl = document.getElementById('card-errors');
+    const cardholderName = document.getElementById('cardholder-name').value.trim();
+
+    if (!cardholderName) {
+      errEl.textContent = 'Please enter the cardholder name.';
+      return;
+    }
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+    errEl.textContent = '';
+
+    // Demo mode: if using test key placeholder, simulate success
+    if (STRIPE_PUBLISHABLE_KEY.includes('YOUR_STRIPE')) {
+      setTimeout(() => {
+        btn.classList.remove('loading');
+        showPaymentSuccess();
+      }, 1800);
+      return;
+    }
+
+    // Real Stripe flow
+    try {
+      const user = getUser();
+      const { paymentMethod, error } = await stripe.createPaymentMethod({
+        type: 'card',
+        card: cardElement,
+        billing_details: {
+          name: cardholderName,
+          email: user ? user.email : '',
+        }
+      });
+
+      if (error) {
+        errEl.textContent = error.message;
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        return;
+      }
+
+      // In production: send paymentMethod.id + PLAN_CONFIG[currentPlan].priceId
+      // to your backend to create a Stripe subscription.
+      // Example endpoint: POST /api/subscribe { paymentMethodId, priceId, email }
+      console.log('Payment method created:', paymentMethod.id);
+      console.log('Plan price ID:', PLAN_CONFIG[currentPlan].priceId);
+
+      // Simulate backend confirmation
+      showPaymentSuccess();
+
+    } catch (err) {
+      errEl.textContent = 'Something went wrong. Please try again.';
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  });
+
+  function showPaymentSuccess() {
+    document.getElementById('payment-form-body').style.display = 'none';
+    document.getElementById('payment-success').classList.add('show');
+  }
+
+
+  /* ══════════════════════════════════════════════════════
+     BOOKING SYSTEM
+  ══════════════════════════════════════════════════════ */
+
+  // Set to your backend URL (e.g. 'http://localhost:3001') or leave blank for demo mode
+  const API_BASE_URL = '';
+
+  const bk = {
+    year: 0, month: 0,
+    selectedDate: null,
+    selectedSlot: null,
+  };
+
+  function openBookingModal() {
+    const now = new Date();
+    bk.year  = now.getFullYear();
+    bk.month = now.getMonth();
+    bk.selectedDate = null;
+    bk.selectedSlot = null;
+
+    // Reset UI
+    document.getElementById('booking-success').classList.remove('show');
+    document.getElementById('booking-success').style.display = 'none';
+    document.getElementById('booking-step-indicator').style.display = 'flex';
+    document.getElementById('booking-error').textContent = '';
+    document.getElementById('book-submit-btn').classList.remove('loading');
+    document.getElementById('book-submit-btn').disabled = false;
+
+    goToStep(1, true);
+    renderCalendar();
+    document.getElementById('booking-modal').classList.add('open');
+  }
+
+  function closeBookingModal() {
+    document.getElementById('booking-modal').classList.remove('open');
+  }
+
+  document.getElementById('booking-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeBookingModal();
+  });
+
+  /* ── Steps ── */
+  function goToStep(n, silent) {
+    [1, 2, 3].forEach(i => {
+      document.getElementById('book-step-' + i).style.display = i === n ? 'block' : 'none';
+      const stepEl = document.getElementById('bstep-' + i);
+      stepEl.classList.toggle('active', i === n);
+      stepEl.classList.toggle('done',   i < n);
+    });
+    if (n === 2 && !silent) loadSlots(bk.selectedDate);
+    if (n === 3) prepStep3();
+  }
+
+  /* ── Calendar ── */
+  function renderCalendar() {
+    const label   = document.getElementById('cal-month-label');
+    const grid    = document.getElementById('cal-grid');
+    const prevBtn = document.getElementById('cal-prev');
+    const today   = new Date(); today.setHours(0,0,0,0);
+
+    const firstOfMonth = new Date(bk.year, bk.month, 1);
+    const daysInMonth  = new Date(bk.year, bk.month + 1, 0).getDate();
+
+    label.textContent = firstOfMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    prevBtn.disabled  = (bk.year === today.getFullYear() && bk.month === today.getMonth());
+
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    let html = dayNames.map(d => `<div class="cal-header">${d}</div>`).join('');
+
+    const startDay = firstOfMonth.getDay();
+    for (let i = 0; i < startDay; i++) html += `<div class="cal-day empty"></div>`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(bk.year, bk.month, d); date.setHours(0,0,0,0);
+      const dow  = date.getDay();
+      const isWeekend  = dow === 0 || dow === 6;
+      const isPast     = date < today;
+      const isToday    = date.getTime() === today.getTime();
+      const dateStr    = `${bk.year}-${String(bk.month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isSelected = dateStr === bk.selectedDate;
+
+      let cls = 'cal-day';
+      if (isWeekend || isPast) cls += ' disabled';
+      if (isSelected) cls += ' selected';
+      if (isToday)    cls += ' today';
+
+      const click = (!isWeekend && !isPast) ? `onclick="selectDate('${dateStr}',this)"` : '';
+      html += `<div class="${cls}" ${click}>${d}</div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function selectDate(dateStr, el) {
+    bk.selectedDate = dateStr;
+    bk.selectedSlot = null;
+    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+    el.classList.add('selected');
+    const btn = document.getElementById('cal-next-btn');
+    btn.disabled = false;
+    btn.textContent = 'Choose Time →';
+  }
+
+  function calPrevMonth() {
+    bk.month--;
+    if (bk.month < 0) { bk.month = 11; bk.year--; }
+    renderCalendar();
+  }
+  function calNextMonth() {
+    bk.month++;
+    if (bk.month > 11) { bk.month = 0; bk.year++; }
+    renderCalendar();
+  }
+
+  /* ── Time Slots ── */
+  const ALL_SLOTS = [
+    '9:00 AM','9:30 AM','10:00 AM','10:30 AM',
+    '11:00 AM','11:30 AM','12:00 PM','12:30 PM',
+    '1:00 PM','1:30 PM','2:00 PM','2:30 PM',
+    '3:00 PM','3:30 PM','4:00 PM','4:30 PM',
+  ];
+
+  async function loadSlots(dateStr) {
+    const container = document.getElementById('slots-container');
+    container.innerHTML = '<div class="slots-loading">Loading available times…</div>';
+    document.getElementById('slots-next-btn').disabled = true;
+
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dateObj = new Date(y, m-1, d);
+    document.getElementById('slots-date-label').textContent =
+      dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+    let available = [];
+    if (API_BASE_URL) {
+      try {
+        const res  = await fetch(`${API_BASE_URL}/api/bookings/available?date=${dateStr}`);
+        const data = await res.json();
+        available  = data.available || [];
+      } catch(e) { available = getDemoSlots(dateStr); }
+    } else {
+      available = getDemoSlots(dateStr);
+    }
+
+    if (!available.length) {
+      container.innerHTML = '<div class="slots-loading">No available times on this date.<br>Please choose another day.</div>';
+      return;
+    }
+
+    const html = `<div class="slots-grid">${
+      ALL_SLOTS.map(slot => {
+        const taken    = !available.includes(slot);
+        const isActive = slot === bk.selectedSlot;
+        const cls = `slot-btn${taken ? ' taken' : ''}${isActive ? ' active' : ''}`;
+        return `<button class="${cls}" ${taken ? 'disabled' : `onclick="selectSlot('${slot}',this)"`}>${slot}</button>`;
+      }).join('')
+    }</div>`;
+    container.innerHTML = html;
+  }
+
+  function getDemoSlots(dateStr) {
+    // Deterministic demo: seed off the date so the same date always shows same slots
+    const seed = dateStr ? dateStr.split('-').reduce((a,b) => a + parseInt(b), 0) : 42;
+    return ALL_SLOTS.filter((_, i) => (i + seed) % 3 !== 0);
+  }
+
+  function selectSlot(slot, el) {
+    bk.selectedSlot = slot;
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('slots-next-btn').disabled = false;
+    document.getElementById('slots-next-btn').textContent = 'Continue →';
+
+    // Update summary
+    const [y, m, d] = bk.selectedDate.split('-').map(Number);
+    const label = new Date(y, m-1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+    document.getElementById('summary-datetime').textContent = `${label} at ${slot} CT`;
+  }
+
+  /* ── Step 3 pre-fill & submit ── */
+  function prepStep3() {
+    const user = getUser();
+    if (user) {
+      if (user.name)    document.getElementById('book-name').value    = user.name;
+      if (user.email)   document.getElementById('book-email').value   = user.email;
+      if (user.company) document.getElementById('book-company').value = user.company;
+    }
+  }
+
+  async function submitBooking(e) {
+    e.preventDefault();
+    const btn   = document.getElementById('book-submit-btn');
+    const errEl = document.getElementById('booking-error');
+
+    const name    = document.getElementById('book-name').value.trim();
+    const email   = document.getElementById('book-email').value.trim();
+    const company = document.getElementById('book-company').value.trim();
+    const plan    = document.getElementById('book-plan').value;
+    const notes   = document.getElementById('book-notes').value.trim();
+
+    errEl.textContent = '';
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    const payload = { name, email, company, plan, notes,
+                      date: bk.selectedDate, timeSlot: bk.selectedSlot, timezone: 'CT' };
+
+    if (API_BASE_URL) {
+      try {
+        const token = localStorage.getItem('polaris_token');
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        const res  = await fetch(`${API_BASE_URL}/api/bookings`, { method: 'POST', headers, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Booking failed. Please try again.');
+      } catch(err) {
+        errEl.textContent = err.message;
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        return;
+      }
+    } else {
+      await new Promise(r => setTimeout(r, 1000)); // demo delay
+    }
+
+    showBookingSuccess({ name, email });
+  }
+
+  function showBookingSuccess({ name, email }) {
+    document.getElementById('book-step-3').style.display = 'none';
+    document.getElementById('booking-step-indicator').style.display = 'none';
+
+    const [y, m, d] = bk.selectedDate.split('-').map(Number);
+    const dateLabel = new Date(y, m-1, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+    document.getElementById('confirm-date').textContent  = dateLabel;
+    document.getElementById('confirm-time').textContent  = bk.selectedSlot;
+    document.getElementById('confirm-name').textContent  = name;
+    document.getElementById('confirm-email').textContent = email;
+
+    const s = document.getElementById('booking-success');
+    s.style.display = 'block';
+    s.classList.add('show');
+  }
+
+  /* ══════════════════════════════════════════════════════
+     EXISTING PAGE SCRIPTS
+  ══════════════════════════════════════════════════════ */
+
+  // Industry tabs
+  function showIndustry(id) {
+    document.querySelectorAll('.industry-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const isOpen = btn.classList.contains('open');
+    document.querySelectorAll('.faq-q').forEach(q => { q.classList.remove('open'); q.nextElementSibling.classList.remove('open'); });
+    if (!isOpen) { btn.classList.add('open'); answer.classList.add('open'); }
+  }
+
+  // Smooth nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) current = s.id; });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--mint)' : '';
+    });
+  });
+</script>
+</body>
+</html>
